@@ -3,6 +3,49 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
+  const [resources, setResources] = useState([]);
+const [loadingResources, setLoadingResources] = useState(true);
+const [searchTerm, setSearchTerm] = useState("");
+const [selectedCategory, setSelectedCategory] = useState("All");
+
+
+useEffect(() => {
+  const fetchResources = async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/resources"
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error("Failed to load study materials");
+      }
+
+      setResources(data.resources || []);
+    } catch (error) {
+      console.error("Resource error:", error);
+    } finally {
+      setLoadingResources(false);
+    }
+  };
+
+  fetchResources();
+}, []);
+
+const filteredResources = resources.filter((resource) => {
+  const matchesSearch =
+    resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    resource.subject.toLowerCase().includes(searchTerm.toLowerCase());
+
+  const matchesCategory =
+    selectedCategory === "All" ||
+    resource.category === selectedCategory;
+
+  return matchesSearch && matchesCategory;
+});
+
+
   const navigate = useNavigate();
   const [announcements, setAnnouncements] = useState([]);
 const [loadingAnnouncements, setLoadingAnnouncements] = useState(true);
@@ -61,6 +104,12 @@ useEffect(() => {
           <a href="#events" className="block p-3 hover:bg-blue-800 rounded-lg">
             Upcoming Events
           </a>
+          <a
+  href="/contact"
+  className="block p-3 hover:bg-blue-800 rounded-lg"
+>
+  Contact & Feedback
+</a>
         </nav>
 
         <button
@@ -97,12 +146,16 @@ useEffect(() => {
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8">
           <div className="bg-white p-6 rounded-xl shadow-sm">
             <h3 className="text-slate-500">Announcements</h3>
-            <p className="text-3xl font-bold text-blue-700 mt-2">0</p>
+            <p className="text-3xl font-bold text-blue-700 mt-2">
+  {announcements.length}
+</p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow-sm">
             <h3 className="text-slate-500">Study Materials</h3>
-            <p className="text-3xl font-bold text-green-600 mt-2">0</p>
+            <p className="text-3xl font-bold text-green-600 mt-2">
+  {resources.length}
+</p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow-sm">
@@ -157,18 +210,86 @@ useEffect(() => {
 </section>
 
 
-        {/* Study Materials */}
-        <section id="materials" className="mt-10">
-          <h2 className="text-2xl font-bold mb-4">
-            Study Materials
-          </h2>
+        
+{/* Study Materials */}
+<section id="materials" className="mt-10">
+  <h2 className="text-2xl font-bold mb-4">
+    Study Materials
+  </h2>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm">
-            <p className="text-slate-500">
-              Study materials will appear here.
-            </p>
-          </div>
-        </section>
+<div className="flex flex-col md:flex-row gap-4 mb-6">
+  <input
+    type="text"
+    placeholder="Search by title or subject..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+    className="flex-1 border rounded-lg p-3 bg-white"
+  />
+
+  <select
+    value={selectedCategory}
+    onChange={(e) => setSelectedCategory(e.target.value)}
+    className="border rounded-lg p-3 bg-white"
+  >
+    <option value="All">All Categories</option>
+    <option value="Notes">Notes</option>
+    <option value="Syllabus">Syllabus</option>
+    <option value="Question Paper">Question Paper</option>
+    <option value="Reference">Reference</option>
+    <option value="Other">Other</option>
+  </select>
+</div>
+
+
+  {loadingResources ? (
+    <p className="text-slate-500">Loading study materials...</p>
+  ) : filteredResources.length === 0 ? (
+    <div className="bg-white p-6 rounded-xl shadow-sm">
+      <p className="text-slate-500">
+        No study materials available yet.
+      </p>
+    </div>
+  ) : (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {filteredResources.map((resource) => (
+        <div
+          key={resource._id}
+          className="bg-white p-6 rounded-xl shadow-sm"
+        >
+          <span className="text-sm text-blue-600 font-semibold">
+            {resource.category}
+          </span>
+
+          <h3 className="text-xl font-bold mt-2">
+            {resource.title}
+          </h3>
+
+          <p className="text-slate-600 mt-2">
+            Subject: {resource.subject}
+          </p>
+
+          <p className="text-slate-500 mt-2">
+            {resource.description}
+          </p>
+
+          <p className="text-sm text-slate-400 mt-3">
+            Uploaded by: {resource.uploadedBy?.name || "Faculty"}
+          </p>
+
+          <a
+            href={`http://localhost:5000${resource.fileUrl}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block mt-4 bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800"
+          >
+            View / Download
+          </a>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
+
 
         {/* Events */}
         <section id="events" className="mt-10">

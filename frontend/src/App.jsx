@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -6,6 +5,27 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Admin from "./pages/Admin";
+import Contact from "./pages/Contact";
+
+function ProtectedRoute({ children, adminOnly = false }) {
+  if (!localStorage.getItem("token")) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (adminOnly) {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (user?.role === "admin") {
+        return children;
+      }
+    } catch {
+      // Invalid stored user data cannot grant admin access.
+    }
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
 
 function App() {
   return (
@@ -18,24 +38,27 @@ function App() {
         <Route
           path="/dashboard"
           element={
-            localStorage.getItem("token") ? (
+            <ProtectedRoute>
               <Dashboard />
-            ) : (
-              <Navigate to="/login" replace />
-            )
+            </ProtectedRoute>
           }
         />
         <Route
-  path="/admin"
-  element={
-    localStorage.getItem("token") &&
-    JSON.parse(localStorage.getItem("user") || "{}").role === "admin" ? (
-      <Admin />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
+          path="/contact"
+          element={
+            <ProtectedRoute>
+              <Contact />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute adminOnly>
+              <Admin />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );
