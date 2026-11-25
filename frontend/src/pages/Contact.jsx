@@ -55,7 +55,7 @@ function Contact() {
 
   return (
     <div className="min-h-screen bg-slate-100">
-      <nav className="bg-blue-900 text-white p-5 flex justify-between">
+      <nav className="bg-blue-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:gap-0 sm:justify-between sm:items-center">
         <h1 className="text-xl font-bold">Students Hub</h1>
 
         <button
@@ -66,7 +66,7 @@ function Contact() {
         </button>
       </nav>
 
-      <main className="max-w-2xl mx-auto p-6">
+      <main className="w-full max-w-2xl mx-auto p-4 sm:p-6">
         <h2 className="text-3xl font-bold mb-2">
           Contact & Feedback
         </h2>
@@ -77,7 +77,7 @@ function Contact() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white p-8 rounded-xl shadow-sm space-y-5"
+          className="bg-white p-4 sm:p-8 rounded-xl shadow-sm space-y-5 min-w-0"
         >
           {status && (
             <p className="bg-blue-100 text-blue-800 p-3 rounded-lg">

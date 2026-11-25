@@ -83,15 +83,15 @@ useEffect(() => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex">
+    <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row">
 
       {/* Sidebar */}
-      <aside className="w-64 bg-blue-900 text-white min-h-screen p-6 hidden md:block">
+      <aside className="w-full md:w-64 bg-blue-900 text-white p-4 md:p-6 md:min-h-screen md:flex-shrink-0">
         <h1 className="text-2xl font-bold mb-10">
           Students Hub
         </h1>
 
-        <nav className="space-y-4">
+        <nav className="flex flex-wrap gap-2 md:flex-col md:space-y-4 md:gap-0">
           <a href="#overview" className="block bg-blue-700 p-3 rounded-lg">
             Dashboard
           </a>
@@ -110,6 +110,16 @@ useEffect(() => {
 >
   Contact & Feedback
 </a>
+
+{JSON.parse(localStorage.getItem("user") || "null")?.role === "admin" && (
+  <a
+    href="/admin"
+    className="block bg-green-600 hover:bg-green-700 p-3 rounded-lg font-semibold"
+  >
+    Return to Admin
+  </a>
+)}
+
         </nav>
 
         <button
@@ -121,15 +131,15 @@ useEffect(() => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 md:p-10">
+      <main className="w-full min-w-0 flex-1 p-4 sm:p-6 md:p-10">
 
         {/* Welcome */}
-        <section id="overview" className="bg-white p-8 rounded-2xl shadow-sm">
+        <section id="overview" className="bg-white p-5 sm:p-8 rounded-2xl shadow-sm">
           <p className="text-blue-600 font-semibold">
             STUDENT DASHBOARD
           </p>
 
-          <h2 className="text-3xl font-bold mt-3">
+          <h2 className="text-2xl sm:text-3xl font-bold mt-3 break-words">
             Welcome, {user.name || "Student"}!
           </h2>
 
@@ -143,22 +153,22 @@ useEffect(() => {
         </section>
 
         {/* Quick Statistics */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8">
-          <div className="bg-white p-6 rounded-xl shadow-sm">
+        <section className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mt-8">
+          <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm min-w-0">
             <h3 className="text-slate-500">Announcements</h3>
             <p className="text-3xl font-bold text-blue-700 mt-2">
   {announcements.length}
 </p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm">
+          <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm min-w-0">
             <h3 className="text-slate-500">Study Materials</h3>
             <p className="text-3xl font-bold text-green-600 mt-2">
   {resources.length}
 </p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm">
+          <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm min-w-0">
             <h3 className="text-slate-500">Upcoming Events</h3>
             <p className="text-3xl font-bold text-orange-500 mt-2">0</p>
           </div>
@@ -166,7 +176,7 @@ useEffect(() => {
 
         {/* Announcements */}
         
-<section id="announcements" className="mt-10">
+<section id="announcements" className="mt-8 sm:mt-10 min-w-0">
   <h2 className="text-2xl font-bold mb-4">
     Latest Announcements
   </h2>
@@ -212,12 +222,12 @@ useEffect(() => {
 
         
 {/* Study Materials */}
-<section id="materials" className="mt-10">
+<section id="materials" className="mt-8 sm:mt-10 min-w-0">
   <h2 className="text-2xl font-bold mb-4">
     Study Materials
   </h2>
 
-<div className="flex flex-col md:flex-row gap-4 mb-6">
+<div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6">
   <input
     type="text"
     placeholder="Search by title or subject..."
